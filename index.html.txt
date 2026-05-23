@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TENSES Quiz App</title>
+    <style>
+        body { background: #2c3e50; color: white; text-align: center; font-family: sans-serif; padding: 20px; }
+        .book-icon { font-size: 80px; animation: pulse 2s infinite; display: inline-block; cursor: pointer; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
+        button { display: block; width: 90%; margin: 10px auto; padding: 15px; font-size: 16px; border-radius: 8px; border: none; background: #3498db; color: white; }
+        #quiz-screen, #result-screen { display: none; }
+        .mistake { color: #f1c40f; margin-bottom: 15px; font-size: 14px; text-align: left; background: #34495e; padding: 10px; border-left: 5px solid #e74c3c; }
+    </style>
+</head>
+<body>
+
+    <div id="intro-screen">
+        <div class="book-icon">📖</div>
+        <h1>TENSES</h1>
+        <button onclick="startQuiz()">Play</button>
+        <p>Created by: TROLL</p>
+    </div>
+
+    <div id="quiz-screen">
+        <h2 id="q-text"></h2>
+        <div id="options"></div>
+    </div>
+
+    <div id="result-screen">
+        <h1>Your Result</h1>
+        <div id="score"></div>
+        <div id="explanation"></div>
+        <button onclick="location.reload()">Restart New Quiz</button>
+    </div>
+
+    <script>
+        // မေးခွန်း ၆၄ ပုဒ် (ဒီထဲကမှ Random ၃၂ ပုဒ်ကို ရွေးထုတ်မှာပါ)
+        const bank = [
+            { q: "She ___ (anticipate) a promotion for months.", options: ["has been anticipating", "anticipates", "is anticipating"], a: 0, exp: "Present Perfect Continuous for duration leading to now." },
+            { q: "They ___ (evaluate) the situation before they acted.", options: ["have evaluated", "had evaluated", "evaluate"], a: 1, exp: "Past Perfect for an action finished before another." },
+            { q: "He ___ (maintain) the machinery since 2020.", options: ["will have maintained", "has been maintaining", "maintains"], a: 1, exp: "Present Perfect Continuous for duration." },
+            { q: "The company ___ (implement) new rules next week.", options: ["is implementing", "implements", "has implemented"], a: 0, exp: "Present Continuous for fixed future plans." },
+            { q: "I ___ (recognize) him because I had met him before.", options: ["recognize", "recognized", "have recognized"], a: 1, exp: "Past Simple for a past completed action." },
+            { q: "She ___ (demonstrate) her talent lately.", options: ["demonstrates", "has been demonstrating", "demonstrated"], a: 1, exp: "Present Perfect Continuous for recent ongoing activity." },
+            { q: "They ___ (negotiate) the contract when the power went off.", options: ["negotiated", "were negotiating", "have negotiated"], a: 1, exp: "Past Continuous for an interrupted action." },
+            { q: "I ___ (never / encounter) such a complex issue.", options: ["have never encountered", "never encountered", "had never encountered"], a: 0, exp: "Present Perfect for life experience." },
+            { q: "By next year, he ___ (attain) his degree.", options: ["will have attained", "attains", "will attain"], a: 0, exp: "Future Perfect for a completed deadline." },
+            { q: "We ___ (collaborate) on the project for hours when he arrived.", options: ["had been collaborating", "are collaborating", "collaborate"], a: 0, exp: "Past Perfect Continuous for duration before a past point." },
+            { q: "The scientist ___ (analyze) the sample right now.", options: ["analyzes", "is analyzing", "has analyzed"], a: 1, exp: "Present Continuous for actions happening now." },
+            { q: "If you finish, we ___ (proceed) to the next task.", options: ["will proceed", "proceed", "would proceed"], a: 0, exp: "First Conditional for a likely future result." },
+            { q: "She ___ (resolve) the conflict successfully.", options: ["has resolved", "resolves", "was resolving"], a: 0, exp: "Present Perfect for a recent achievement." },
+            { q: "He ___ (pursue) his studies despite the obstacles.", options: ["pursues", "is pursuing", "has been pursuing"], a: 0, exp: "Present Simple for general facts." },
+            { q: "The movie ___ (start) before we arrived.", options: ["started", "had started", "has started"], a: 1, exp: "Past Perfect for an action completed before another." },
+            { q: "They ___ (invest) in green energy since the law changed.", options: ["have been investing", "invest", "invested"], a: 0, exp: "Present Perfect Continuous for recent trends." },
+            { q: "I ___ (fix) the leak yesterday afternoon.", options: ["fixed", "have fixed", "had fixed"], a: 0, exp: "Past Simple for a finished time in the past." },
+            { q: "She ___ (become) much more responsible lately.", options: ["becomes", "has become", "became"], a: 1, exp: "Present Perfect for a recent change." },
+            { q: "We ___ (consider) your offer before we reply.", options: ["consider", "are considering", "have considered"], a: 1, exp: "Present Continuous for an ongoing process." },
+            { q: "They ___ (provide) support since the beginning.", options: ["have been providing", "provide", "provided"], a: 0, exp: "Present Perfect Continuous for duration." },
+            { q: "He ___ (misinterpret) my point during the talk.", options: ["misinterpreted", "has misinterpreted", "is misinterpreting"], a: 0, exp: "Past Simple for an action at a specific time." },
+            { q: "She ___ (see) the exhibit twice already.", options: ["saw", "has seen", "had seen"], a: 1, exp: "Present Perfect for repetition up to now." },
+            { q: "They ___ (develop) the app at this very moment.", options: ["are developing", "develop", "have developed"], a: 0, exp: "Present Continuous for the current moment." },
+            { q: "The crisis ___ (worsen) before we intervened.", options: ["worsened", "had worsened", "worsens"], a: 1, exp: "Past Perfect for an action finished before another." },
+            { q: "I ___ (complete) the report by the time you call.", options: ["will have completed", "complete", "will complete"], a: 0, exp: "Future Perfect for a future deadline." },
+            { q: "She ___ (not / participate) in the meeting yesterday.", options: ["didn't participate", "hasn't participated", "doesn't participate"], a: 0, exp: "Past Simple for past negation." },
+            { q: "He ___ (claim) to be busy all day today.", options: ["has been claiming", "claims", "is claiming"], a: 0, exp: "Present Perfect Continuous for recent duration." },
+            { q: "They ___ (submit) the draft before the deadline.", options: ["submitted", "had submitted", "have submitted"], a: 1, exp: "Past Perfect for an action before another." },
+            { q: "We ___ (discuss) the plan for an hour now.", options: ["have been discussing", "discuss", "discussed"], a: 0, exp: "Present Perfect Continuous for ongoing duration." },
+            { q: "I ___ (hear) this song many times recently.", options: ["have heard", "heard", "hear"], a: 0, exp: "Present Perfect for recent experience." },
+            { q: "She ___ (approach) the manager yesterday about the raise.", options: ["approached", "has approached", "approaches"], a: 0, exp: "Past Simple for specific past event." },
+            { q: "They ___ (anticipate) this outcome for a long time.", options: ["have been anticipating", "anticipate", "are anticipating"], a: 0, exp: "Present Perfect Continuous for long duration." },
+            // နောက်ထပ် ၃၂ ပုဒ်အတွက်လည်း ဤပုံစံအတိုင်း ဆက်ဖြည့်ပါ
+        ];
+
+        let questions = [];
+        let currentQ = 0, score = 0, mistakes = [];
+
+        function startQuiz() {
+            // bank ထဲကနေ ၃၂ ပုဒ်ကို Random ရွေးထုတ်ခြင်း
+            questions = bank.sort(() => 0.5 - Math.random()).slice(0, 32);
+            document.getElementById('intro-screen').style.display = 'none';
+            document.getElementById('quiz-screen').style.display = 'block';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if(currentQ < questions.length) {
+                document.getElementById('q-text').innerText = (currentQ + 1) + ". " + questions[currentQ].q;
+                let optDiv = document.getElementById('options');
+                optDiv.innerHTML = "";
+                questions[currentQ].options.forEach((opt, index) => {
+                    let btn = document.createElement('button');
+                    btn.innerText = opt;
+                    btn.onclick = () => checkAnswer(index);
+                    optDiv.appendChild(btn);
+                });
+            } else { showResults(); }
+        }
+
+        function checkAnswer(idx) {
+            if(idx !== questions[currentQ].a) {
+                mistakes.push(`<div class="mistake">Q${currentQ+1}: <b>${questions[currentQ].q.replace('___', questions[currentQ].options[questions[currentQ].a])}</b><br>${questions[currentQ].exp}</div>`);
+            } else { score++; }
+            currentQ++;
+            showQuestion();
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            document.getElementById('score').innerText = `Score: ${score} / 32`;
+            document.getElementById('explanation').innerHTML = mistakes.length > 0 ? "<h3>Mistakes Explanation:</h3>" + mistakes.join('') : "<h3>Perfect! No mistakes.</h3>";
+        }
+    </script>
+</body>
+</html>
